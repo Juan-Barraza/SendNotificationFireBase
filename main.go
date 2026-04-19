@@ -4,6 +4,7 @@ import (
 	"context"
 	"log"
 	"os"
+	"strings"
 
 	firebase "firebase.google.com/go/v4"
 	"firebase.google.com/go/v4/messaging"
@@ -28,8 +29,15 @@ var messagingClient *messaging.Client
 
 func main() {
 	ctx := context.Background()
+	var opt option.ClientOption
 
-	opt := option.WithCredentialsJSON([]byte(os.Getenv("FIREBASE_CREDENTIALS")))
+	if creds := os.Getenv("FIREBASE_CREDENTIALS"); creds != "" {
+		creds = strings.ReplaceAll(creds, "\\n", "\n")
+		opt = option.WithCredentialsJSON([]byte(creds))
+	} else {
+		opt = option.WithCredentialsFile("serviceAccountKey.json")
+	}
+
 	app, err := firebase.NewApp(ctx, nil, opt)
 	if err != nil {
 		log.Fatalf("Error initializing Firebase: %v", err)
