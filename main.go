@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"log"
 	"os"
 	"strings"
@@ -29,14 +30,22 @@ var messagingClient *messaging.Client
 
 func main() {
 	ctx := context.Background()
-	var opt option.ClientOption
 
-	if creds := os.Getenv("FIREBASE_CREDENTIALS"); creds != "" {
-		creds = strings.ReplaceAll(creds, "\\n", "\n")
-		opt = option.WithCredentialsJSON([]byte(creds))
-	} else {
-		opt = option.WithCredentialsFile("serviceAccountKey.json")
-	}
+	projectID := os.Getenv("FIREBASE_PROJECT_ID")
+	clientEmail := os.Getenv("FIREBASE_CLIENT_EMAIL")
+	privateKey := strings.ReplaceAll(os.Getenv("FIREBASE_PRIVATE_KEY"), "\\n", "\n")
+	clientID := os.Getenv("FIREBASE_CLIENT_ID")
+
+	credJSON := fmt.Sprintf(`{
+		"type": "service_account",
+		"project_id": "%s",
+		"private_key": "%s",
+		"client_email": "%s",
+		"client_id": "%s",
+		"token_uri": "https://oauth2.googleapis.com/token"
+	}`, projectID, strings.ReplaceAll(privateKey, "\n", "\\n"), clientEmail, clientID)
+
+	opt := option.WithCredentialsJSON([]byte(credJSON))
 
 	app, err := firebase.NewApp(ctx, nil, opt)
 	if err != nil {
